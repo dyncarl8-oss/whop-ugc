@@ -1,0 +1,323 @@
+🎯 PROMPT FOR BUILDING UGC AD GENERATOR
+
+Build a Whop app that automatically generates UGC (User Generated Content) ad videos for creators.
+
+=== CORE CONCEPT ===
+Creators sign up → We auto-detect their products → AI generates ad scripts → They pick an avatar → We generate video ads they can post to TikTok/Reels/Shorts.
+
+Zero thinking required. From signup to video in 5 minutes.
+
+=== TECH STACK (100% FREE/EXISTING) ===
+1. Gemini 2.0 Flash - Script generation (FREE - 2M tokens/day)
+2. HeyGen Basic Avatars - Video generation (5 free videos to test)
+3. Fish Audio - Voice generation (I have existing credits)
+4. Whop API - Product detection & authentication
+5. Express.js + React - Same stack as my current auto-welcome app
+6. MongoDB - Database (existing)
+
+=== USER FLOW ===
+
+ADMIN (Creator) SIDE:
+1. Sign in with Whop
+2. App auto-fetches their products from Whop API
+3. For each product, AI generates 5 UGC ad scripts (different angles)
+4. Creator reviews scripts, can edit if needed
+5. Creator selects:
+   - Which script to use
+   - Which avatar template (from 10 pre-made options)
+   - Which voice style
+6. Click "Generate Video"
+7. Video generates in 2-3 minutes
+8. Download video (1080x1920 vertical format for TikTok/Reels)
+
+=== TECHNICAL REQUIREMENTS ===
+
+** 1. PRODUCT AUTO-DETECTION **
+- Use Whop API to fetch creator's products
+- Extract: product name, description, price, category
+- Store in MongoDB with creator association
+
+** 2. SCRIPT GENERATION (Gemini) **
+- Use Gemini 2.0 Flash API (FREE tier)
+- For each product, generate 5 unique UGC ad scripts
+- Each script must be:
+  * 60-80 words (30 seconds when spoken)
+  * Strong hook in first 3 seconds
+  * Pattern: Hook → Pain Point → Solution → Proof/Result → CTA
+  * Conversational, authentic tone (not salesy)
+  * Different angles (skeptical, excited, urgent, relieved, curious)
+
+Gemini prompt structure:
+
+You are a UGC ad script expert. Create 5 high-converting UGC ad scripts.
+PRODUCT:
+Name: [name]
+Description: [description]
+Price: [price]
+Niche: [niche]
+REQUIREMENTS:
+Hook in first 3 seconds (pattern interrupt)
+60-80 words total
+Conversational tone
+Structure: Pain → Solution → Proof → CTA
+No buzzwords
+OUTPUT JSON:
+{
+"scripts": [
+{
+"id": 1,
+"hook": "First 3 seconds text",
+"body": "Full script 60-80 words",
+"cta": "Call to action",
+"emotion": "excited|skeptical|relieved|urgent|curious"
+}
+]
+}
+
+
+
+** 3. AVATAR TEMPLATES **
+Create 10 pre-made avatar templates using HeyGen's FREE public avatars:
+
+Categories:
+- Fitness Coach (Male, 25-35)
+- Business Coach (Female, 30-40)
+- Tech Guru (Male, 25-30)
+- Lifestyle Influencer (Female, 20-30)
+- Finance Expert (Male, 35-45)
+- Health & Wellness (Female, 25-35)
+- Gaming Creator (Male, 18-25)
+- Beauty Expert (Female, 25-30)
+- Marketing Pro (Male, 30-40)
+- General Creator (Gender neutral, 25-35)
+
+For each template, store:
+- heygen_avatar_id (from HeyGen's free avatar list)
+- name & description
+- best_for_niches (array)
+- preview_image_url
+- voice_style (energetic, professional, calm, excited)
+
+** 4. VIDEO GENERATION PIPELINE **
+
+Step 1: Generate voice with Fish Audio
+- Input: script text
+- Output: MP3 audio file
+- Use my existing Fish Audio integration from auto-welcome app
+
+Step 2: Generate video with HeyGen Basic API
+- Use HeyGen's standard video generation (NOT Avatar IV)
+- Input: avatar_id + audio file OR text + voice_id
+- Dimensions: 1080x1920 (vertical for social)
+- Background: simple color or blur
+- Output: Video URL after processing
+
+Step 3: Poll for completion
+- HeyGen returns video_id
+- Poll status every 5 seconds until complete
+- Return final video URL
+
+Step 4: Save video
+- Download and store video
+- Associate with creator + product
+- Provide download link
+
+** 5. DATABASE SCHEMA **
+
+Collections needed:
+
+```javascript
+// Creators (reuse from auto-welcome)
+{
+  _id,
+  whopUserId,
+  email,
+  companyId,
+  // ... existing fields
+}
+
+// Products
+{
+  _id,
+  creatorId,
+  whopProductId,
+  name,
+  description,
+  price,
+  niche,
+  createdAt
+}
+
+// Scripts
+{
+  _id,
+  productId,
+  creatorId,
+  scripts: [
+    {
+      id,
+      hook,
+      body,
+      cta,
+      emotion,
+      length_words
+    }
+  ],
+  generatedAt
+}
+
+// Videos
+{
+  _id,
+  creatorId,
+  productId,
+  scriptId,
+  avatarTemplateId,
+  videoUrl,
+  status: "pending" | "processing" | "completed" | "failed",
+  heygenVideoId,
+  createdAt,
+  downloadCount
+}
+
+// AvatarTemplates (seed data)
+{
+  _id,
+  name,
+  heygenAvatarId,
+  heygenVoiceId,
+  description,
+  bestForNiches: [],
+  previewUrl,
+  voiceStyle,
+  demographics: { age, gender, ethnicity }
+}
+```
+
+** 6. API ENDPOINTS NEEDED **
+POST /api/ugc/detect-products
+- Fetch products from Whop API
+- Save to DB
+- Return product list
+
+POST /api/ugc/generate-scripts
+- Input: productId
+- Call Gemini API to generate scripts
+- Save to DB
+- Return generated scripts
+
+GET /api/ugc/avatar-templates
+- Return list of all avatar templates
+- Include preview images
+
+POST /api/ugc/generate-video
+- Input: { scriptId, avatarTemplateId, scriptText }
+- Generate voice with Fish Audio
+- Generate video with HeyGen
+- Poll for completion
+- Return video URL
+
+GET /api/ugc/videos
+- Return all videos for logged-in creator
+- Include status and download links
+
+GET /api/ugc/video/:videoId/status
+- Check video generation status
+- Return progress
+
+GET /api/ugc/video/:videoId/download
+- Return video filetar",
+      avatar_id: "josh_lite3_20230714",
+      avatar_style: "normal"
+    },
+    voice: {
+      type: "text",
+      input_text: "script here",
+      voice_id: "default_male_1"
+    },
+    background: {
+      type: "color",
+      value: "#FFFFFF"
+    }
+  }],
+  dimension: {
+    width: 1080,
+    height: 1920
+  },
+  aspect_ratio: "9:16"
+}
+
+// Check status
+GET https://api.heygen.com/v1/video_status.get?video_id={id}
+```
+
+=== MVP FEATURES (Keep it simple) ===
+
+MUST HAVE:
+✅ Whop authentication
+✅ Auto-detect products
+✅ Generate 5 scripts per product with Gemini
+✅ 10 pre-made avatar templates
+✅ Generate video with HeyGen + Fish Audio
+✅ Download video
+
+SKIP FOR NOW:
+❌ Script editing (just regenerate if needed)
+❌ Custom avatars
+❌ Caption overlays (add later)
+❌ Auto-post to social media
+❌ Analytics/tracking
+❌ Payment/subscriptions (make it free for now)
+
+=== FILE STRUCTURE ===
+
+Reuse my existing auto-welcome codebase structure:
+
+7. FRONTEND COMPONENTS
+Pages needed:
+Dashboard - Overview of products & videos
+Products - List auto-detected products
+Scripts - Review/edit generated scripts
+Generate - Pick avatar, generate video
+Videos - Library of generated videos
+Key UI elements:
+Product cards with "Generate Scripts" button
+Script previews with edit capability
+Avatar template gallery with previews
+Video generation progress bar
+Video preview player
+Download button
+8. HEYGEN INTEGRATION
+Use HeyGen's standard video API (not Avatar IV):
+
+// List free avatars
+GET https://api.heygen.com/v2/avatars
+
+// Generate video
+POST https://api.heygen.com/v2/video/generate
+{
+  video_inputs: [{
+    character: {
+      type: "avatar",
+      avatar_id: "josh_lite3_20230714",
+      avatar_style: "normal"
+    },
+    voice: {
+      type: "text",
+      input_text: "script here",
+      voice_id: "default_male_1"
+    },
+    background: {
+      type: "color",
+      value: "#FFFFFF"
+    }
+  }],
+  dimension: {
+    width: 1080,
+    height: 1920
+  },
+  aspect_ratio: "9:16"
+}
+
+// Check status
+GET https://api.heygen.com/v1/video_status.get?video_id={id}

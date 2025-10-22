@@ -1,0 +1,17 @@
+.app {
+  min-height: 100vh;
+  background-color: var(--light);
+}
+
+.main-content {
+  padding: 80px 20px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 70px 15px 30px;
+  }
+}
+

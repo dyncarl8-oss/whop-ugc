@@ -1,0 +1,168 @@
+.scripts-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.scripts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.script-group {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.script-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.script-header h3 {
+  font-size: 20px;
+  color: var(--dark);
+}
+
+.script-date {
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.script-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.script-card {
+  background: var(--light);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.script-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.word-count {
+  font-size: 12px;
+  color: var(--gray);
+}
+
+.badge-excited {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-skeptical {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.badge-relieved {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-urgent {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-curious {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.script-hook {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: var(--dark);
+}
+
+.script-preview {
+  font-size: 13px;
+  color: var(--gray);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  font-size: 32px;
+  color: var(--gray);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.modal-content h2 {
+  font-size: 24px;
+  margin-bottom: 24px;
+  color: var(--dark);
+}
+
+.modal-script {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.script-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.script-section p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--dark);
+}
+
