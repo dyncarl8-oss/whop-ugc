@@ -28,6 +28,8 @@ router.post('/callback', async (req, res) => {
     // Get user info
     const userInfo = await whopService.getUserInfo(access_token);
 
+    console.log('📝 Whop user info:', JSON.stringify(userInfo, null, 2));
+
     // Find or create creator
     let creator = await Creator.findOne({ whopUserId: userInfo.id });
 
@@ -35,7 +37,8 @@ router.post('/callback', async (req, res) => {
       creator = new Creator({
         whopUserId: userInfo.id,
         email: userInfo.email,
-        username: userInfo.username,
+        username: userInfo.username || userInfo.name,
+        companyId: userInfo.company_id || userInfo.owned_companies?.[0]?.id,
         accessToken: access_token,
         refreshToken: refresh_token
       });
@@ -43,9 +46,15 @@ router.post('/callback', async (req, res) => {
       creator.accessToken = access_token;
       creator.refreshToken = refresh_token;
       creator.lastLogin = new Date();
+      if (userInfo.company_id) creator.companyId = userInfo.company_id;
+      if (!creator.companyId && userInfo.owned_companies?.[0]?.id) {
+        creator.companyId = userInfo.owned_companies[0].id;
+      }
     }
 
     await creator.save();
+    
+    console.log('✅ Creator saved with companyId:', creator.companyId);
 
     // Generate JWT
     const token = jwt.sign(

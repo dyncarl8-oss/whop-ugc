@@ -10,12 +10,36 @@ router.post('/detect', authenticate, async (req, res) => {
   try {
     const creator = req.creator;
 
+    console.log('🔍 Detecting products for creator:', creator._id);
+    console.log('📦 Company ID:', creator.companyId);
+
+    if (!creator.companyId) {
+      return res.status(400).json({ 
+        error: 'No company ID found. Please make sure you own a company on Whop.',
+        tip: 'You need to be a seller on Whop with at least one company to use this feature.'
+      });
+    }
+
     // Get products from Whop API
+    console.log('🌐 Fetching products from Whop API...');
     const whopProducts = await whopService.getProducts(creator.companyId, creator.accessToken);
+
+    console.log(`📊 Found ${whopProducts.length} products from Whop`);
+
+    if (whopProducts.length === 0) {
+      return res.json({
+        success: true,
+        products: [],
+        count: 0,
+        message: 'No products found in your Whop company. Create products on Whop first.'
+      });
+    }
 
     const savedProducts = [];
 
     for (const whopProduct of whopProducts) {
+      console.log('💾 Processing product:', whopProduct.name);
+      
       // Check if product already exists
       let product = await Product.findOne({
         creatorId: creator._id,
@@ -34,6 +58,9 @@ router.post('/detect', authenticate, async (req, res) => {
           imageUrl: whopProduct.image_url
         });
         await product.save();
+        console.log('✅ Created new product:', product.name);
+      } else {
+        console.log('ℹ️  Product already exists:', product.name);
       }
 
       savedProducts.push(product);
@@ -45,8 +72,12 @@ router.post('/detect', authenticate, async (req, res) => {
       count: savedProducts.length
     });
   } catch (error) {
-    console.error('Error detecting products:', error);
-    res.status(500).json({ error: 'Failed to detect products' });
+    console.error('❌ Error detecting products:', error);
+    console.error('Error details:', error.response?.data || error.message);
+    res.status(500).json({ 
+      error: 'Failed to detect products',
+      details: error.response?.data?.message || error.message
+    });
   }
 });
 

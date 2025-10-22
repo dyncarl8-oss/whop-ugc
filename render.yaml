@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: whop-ugc-generator
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: WHOP_API_KEY
+        sync: false
+      - key: WHOP_CLIENT_ID
+        sync: false
+      - key: WHOP_CLIENT_SECRET
+        sync: false
+      - key: WHOP_REDIRECT_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HEYGEN_API_KEY
+        sync: false
+      - key: FISH_AUDIO_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+
